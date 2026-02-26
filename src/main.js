@@ -10,14 +10,25 @@ function getWeatherForecast(event) {
   getLocation(city);
 }
 
-function getLocation(city){
-  fetch(`${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`)
-    .then(response=>response.json())
-    .then(data => {
-      const location = data.results[0];
-      getCurrentWeather(location);
-    })
-    .catch(err=>console.log(err));
+// function getLocation(city){
+//   fetch(`${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`)
+//     .then(response=>response.json()) //returns a promise
+//     .then(data => {
+//       const location = data.results[0];
+//       getCurrentWeather(location);
+//     }) //takes response from line 15
+//     .catch(err=>console.error(err));
+
+// }
+
+async function getLocation(city){
+  try{
+    const response = await fetch(`${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1`);
+    const data = await response.json();
+    await getCurrentWeather(data.results[0]); //use await so can catch error
+  }catch(e){
+    console.log(e);
+  }
 }
 
 function weatherCodeToDescription(code){
@@ -47,19 +58,35 @@ function weatherCodeToDescription(code){
   return descriptions[code] ?? "Unknown";
 }
 
-function getCurrentWeather(location){
+// function getCurrentWeather(location){
+//   const url = `${FORECAST_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code`;
+//   fetch(url)
+//     .then((response) => response.json())
+//     .then((data) => {
+//       const forecast = {
+//         temperature: data.current.temperature_2m,
+//         unit: data.current_units.temperature_2m,
+//         description: weatherCodeToDescription(data.current.weather_code)
+//       };
+//       updateUI(location, forecast);
+//     })
+//     .catch((err) => console.log(err));
+// }
+
+async function getCurrentWeather(location){
   const url = `${FORECAST_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code`;
-  fetch(url)
-    .then((response) => response.json())
-    .then((data) => {
-      const forecast = {
-        temperature: data.current.temperature_2m,
-        unit: data.current_units.temperature_2m,
-        description: weatherCodeToDescription(data.current.weather_code)
-      };
-      updateUI(location, forecast);
-    })
-    .catch((err) => console.log(err));
+  try{
+    const response = await fetch(url);
+    const data = await response.json();
+    const forecast = {
+      temperature: data.current.temperature_2m,
+      unit: data.current_units.temperature_2m,
+      description: weatherCodeToDescription(data.current.weather_code)
+    };
+    updateUI(location, forecast);
+  }catch(e){
+    console.log(e);
+  }
 }
 
 function updateUI(location, forecast){
